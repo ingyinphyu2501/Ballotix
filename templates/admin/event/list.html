@@ -1,0 +1,151 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Event List</h1>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <form action="" method="get">
+                <div class="input-group mb-3">
+
+                    <input type="text"
+                           class="form-control"
+                           name="searchKey"
+                           value="{{ request.GET.searchKey }}"
+                           placeholder="Search ...">
+
+                    <!-- Search Button -->
+                    <button class="btn btn-outline-secondary" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <!-- Clear Button (only show if searching) -->
+                    {% if request.GET.searchKey %}
+                    <a href="{% url 'admin_events' %}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                    {% endif %}
+
+
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="mb-3">
+        {% if messages %}
+            {% for m in messages %}
+                <p class="alert alert-danger">{{ m }}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <table class="table table-hover shadow-sm ">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>Image</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Approval</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if events %}
+                        {% for event in events %}
+                            <tr>
+
+                                <td>
+                                    <img src="{{ event.image.url }}" class=" img-thumbnail rounded shadow-sm" style="width:60px" alt="">
+                                </td>
+                                <td>
+                                    {% if event.status == 'upcoming' %}
+                                        <p>{{ event.title }}</p>
+                                    {% else %}
+                                        <a href="{% url 'admin_events_details' event.id %}">{{ event.title }}</a>
+                                    {% endif %}
+                                </td>
+                                <td>{{ event.description }}</td>
+                                <td>{{ event.start_time|date:"M. j, Y, g:i A"  }}</td>
+                                <td>{{ event.end_time|date:"M. j, Y, g:i A"  }}</td>
+                                <td>
+
+                                    {% if event.status == 'upcoming' %}
+                                        Upcoming
+                                    {% elif event.status == 'live' %}
+                                        Live
+                                    {% else %}
+                                        Ended
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if event.approval_status == 'approved' %}
+                                        <i class="fa-solid fa-check text-success"></i>
+                                    {% elif event.approval_status == 'pending' %}
+                                        <i class="fa-solid fa-spinner text-warning"></i>
+                                    {% elif event.approval_status == 'rejected' %}
+                                        <i class="fa-solid fa-xmark text-danger"></i>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if event.approval_status == 'approved' %}
+                                        <a href="{% url 'admin_events_update' event.id %}"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+
+                                        <a href="{% url 'admin_events_delete' event.id %}"
+                                           class="btn btn-sm btn-outline-danger">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    {% elif event.approval_status == 'rejected' %}
+
+
+                                        <button class="btn btn-sm btn-outline-danger" >
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    {% else %}
+<!--                                        <a href="{% url 'admin_events_update' event.id %}"-->
+<!--                                           class="btn btn-sm btn-outline-secondary">-->
+<!--                                            <i class="fa-solid fa-pen-to-square"></i>-->
+<!--                                        </a>-->
+                                    {% endif %}
+                                </td>
+
+
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                There is no data.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+
+
+{% endblock %}

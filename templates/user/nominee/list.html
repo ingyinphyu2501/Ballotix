@@ -1,0 +1,103 @@
+{% extends 'user/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="container " style="margin-top:50px;">
+        <div class=" border-start border-5 border-primary ps-4">
+            <h6>{{ event.start_time|date:"M j • g:i A"  }} – {{ event.end_time|date:"M j • g:i A"  }}</h6>
+            <h2 class="fw-bold mt-2">{{ event.title }}</h2>
+            <h6 class="mt-3">Total Votes - {{ total_votes }}</h6>
+        </div>
+
+        <hr class="mt-4">
+
+        <form method="get" class="d-flex justify-content-between align-items-center">
+
+            <!-- Keep selected category in URL -->
+            <input type="hidden" name="category" value="{{ selected_category.id }}">
+
+            <select name="sortingType"
+                    class="form-control bg-white"
+                    style="max-width: 150px;"
+                    onchange="this.form.submit()">
+
+                <option value="vote" {% if request.GET.sortingType == "vote" or not request.GET.sortingType %}selected{% endif %}>
+                    Sorted by Vote
+                </option>
+                <option value="name" {% if request.GET.sortingType == "name" %}selected{% endif %}>
+                    Sorted by Name
+                </option>
+            </select>
+
+            <p class="text-muted mb-0">
+                {% if last_vote_time %}
+                    Updated at
+                    {{ last_vote_time|date:"M j • g:i A" }}
+                {% else %}
+                    No votes yet
+                {% endif %}
+            </p>
+
+        </form>
+
+
+        <ul class="nav nav-pills my-3" id="pills-tab" role="tablist">
+            {% for category in categories %}
+            <li class="nav-item me-3" role="presentation">
+                <a href="?category={{ category.id }}"
+                   class="nav-link rounded-pill btn btn-primary {% if selected_category.id == category.id %}active{% endif %}">
+                    {{ category.name }}
+                </a>
+            </li>
+            {% endfor %}
+
+        </ul>
+
+        <div class="tab-content " id="pills-tabContent">
+        <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
+          <div class="row justify-content-center ">
+              {% if nominees %}
+                {% for nominee in nominees %}
+                    <div class="col-12 col-md-10">
+                      <div class="mt-2">
+                        <div class="card mb-3 mx-auto">
+                          <div class="row g-0">
+
+                            <div class="col-4 col-sm-3 col-md-2">
+                              <img src="{{ nominee.nominee.image.url }}"
+                                   class="img-fluid rounded-start"
+                                   style="height:100px; object-fit:cover;"
+                                   alt="Candidate">
+                            </div>
+
+                            <div class="col-8 col-sm-9 col-md-10">
+                              <div class="card-body">
+                                <h6 class="card-title mb-1">{{ nominee.nominee.name }}</h6>
+                                <small class="text-body-secondary">
+                                  {{ nominee.percentage|floatformat:1 }}%
+                                </small>
+                              </div>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                {% endfor %}
+              {% else %}
+                <h5 class="text-muted text-center my-5">There is no data yet.</h5>
+              {% endif %}
+
+          </div>
+
+        </div>
+
+    </div>
+
+        <div class="text-center mb-4">
+            <a href="{% url 'user_voting' %}" class="btn btn-primary shadow-sm rounded py-2 fw-bold w-25 {% if not voting_open %}disabled{% endif %}" {% if not voting_open %}style="pointer-events:none;"{% endif %}>
+                {% if voting_open %}VOTE NOW{% else %}VOTING CLOSED{% endif %}
+            </a>
+        </div>
+    </div>
+{% endblock %}

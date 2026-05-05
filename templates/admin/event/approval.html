@@ -1,0 +1,104 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Event List</h1>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <form action="" method="get">
+                <div class="input-group mb-3">
+
+                    <input type="text"
+                           class="form-control"
+                           name="searchKey"
+                           value="{{ request.GET.searchKey }}"
+                           placeholder="Search ...">
+
+                    <!-- Search Button -->
+                    <button class="btn btn-outline-secondary" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <!-- Clear Button (only show if searching) -->
+                    {% if request.GET.searchKey %}
+                    <a href="{% url 'admin_events' %}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                    {% endif %}
+
+
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        {% if messages %}
+            {% for m in messages %}
+                <p class="alert alert-danger">{{ m }}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <table class="table table-hover shadow-sm ">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>Title</th>
+                        <th>Created At</th>
+                        <th>Updated At</th>
+                        <th>Admin</th>
+                        <th>Approval</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if events %}
+                        {% for event in events %}
+                            <tr>
+
+                                <td>
+                                    <a href="{% url 'admin_events_approval_details' event.id %}">{{ event.title }}</a>
+                                </td>
+                                <td>{{ event.created_at|date:"M. j, Y, g:i A"  }}</td>
+                                <td>{{ event.updated_at|date:"M. j, Y, g:i A"  }}</td>
+                                <td>{{ event.creator.username }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'admin_events_approval_status_update' event.id %}">
+                                        {% csrf_token %}
+                                        <select name="approvalStatus" class="form-control" onchange="this.form.submit()">
+                                            <option value="pending" {% if event.approval_status == "pending" %}selected{% endif %}>Pending</option>
+                                            <option value="approved" {% if event.approval_status == "approved" %}selected{% endif %}>Approved</option>
+                                            <option value="rejected" {% if event.approval_status == "rejected" %}selected{% endif %}>Rejected</option>
+                                        </select>
+                                    </form>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7">
+                                <h5 class="text-muted text-center">There is no events.</h5>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+
+
+{% endblock %}

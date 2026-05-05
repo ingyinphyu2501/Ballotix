@@ -1,0 +1,197 @@
+{% extends 'user/layouts/master.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+.count-box {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    width: 90px;
+    padding: 15px 10px;
+    margin: 0 6px;
+}
+
+.count-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+}
+
+.count-label {
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: #6c757d;
+}
+
+.count-sep {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 10px;
+    color: var(--bs-primary);
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+{% if not active_event %}
+<div class="container text-center vh-100" style="margin-top:200px;">
+    <h2 class="fw-bold">There is no voting event yet.</h2>
+    <p class="text-muted mt-2">Please check back later for upcoming events.</p>
+</div>
+{% else %}
+
+<div class="container" style="margin-top:50px;">
+    <div class="border-start border-5 border-primary ps-4">
+        <h2 class="fw-bold">{{ event.title }}</h2>
+        <h6 class="mt-3">{{ event.description }}</h6>
+        <h6>{{ event.start_time|date:"M j • g:i A" }} – {{ event.end_time|date:"M j • g:i A" }}</h6>
+    </div>
+
+    <div class="container text-center" style="margin-top:50px;">
+        {% if messages %}
+            {% for m in messages %}
+                <p class="alert alert-danger">{{ m }}</p>
+            {% endfor %}
+        {% endif %}
+        <h5 class="mb-3 text-muted" id="voteStatusTitle">
+            {% if voting_open %}Time remaining until VOTING ends{% else %}VOTING ENDED{% endif %}
+        </h5>
+
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="count-box">
+                <div id="days" class="count-num">00</div>
+                <div class="count-label">DAYS</div>
+            </div>
+
+            <div class="count-sep">:</div>
+
+            <div class="count-box">
+                <div id="hours" class="count-num">00</div>
+                <div class="count-label">HOURS</div>
+            </div>
+
+            <div class="count-sep">:</div>
+
+            <div class="count-box">
+                <div id="mins" class="count-num">00</div>
+                <div class="count-label">MINS</div>
+            </div>
+
+            <div class="count-sep">:</div>
+
+            <div class="count-box">
+                <div id="secs" class="count-num">00</div>
+                <div class="count-label">SECS</div>
+            </div>
+        </div>
+
+        <div class="mt-3 text-center">
+            <a href="{% url 'user_voting' %}"
+               id="voteNowBtn"
+               class="btn btn-primary shadow-sm rounded py-2 fw-bold {% if not voting_open %}disabled{% endif %}"
+               {% if not voting_open %}style="pointer-events:none;"{% endif %}>
+               {% if voting_open %}VOTE NOW{% else %}VOTING CLOSED{% endif %}
+            </a>
+        </div>
+    </div>
+
+    <hr class="mt-4">
+
+    <h2>Category</h2>
+    <ul class="nav nav-pills my-3" id="pills-tab" role="tablist">
+        {% for category in categories %}
+        <li class="nav-item me-3" role="presentation">
+            <a href="?category={{ category.id }}"
+               class="nav-link rounded-pill btn btn-primary {% if selected_category.id == category.id %}active{% endif %}">
+                {{ category.name }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+        <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
+            <div class="row justify-content-center">
+                {% if top_three_nominees %}
+                    {% for nominee in top_three_nominees %}
+                        <div class="col-12 col-md-10">
+                            <div class="mt-2">
+                                <div class="card mb-3 mx-auto">
+                                    <div class="row g-0">
+                                        <div class="col-4 col-sm-3 col-md-2">
+                                            <img src="{{ nominee.nominee.image.url }}"
+                                                 class="img-fluid rounded-start"
+                                                 style="height:100px; object-fit:cover;"
+                                                 alt="Candidate">
+                                        </div>
+                                        <div class="col-8 col-sm-9 col-md-10">
+                                            <div class="card-body">
+                                                <h6 class="card-title mb-1">{{ nominee.nominee.name }}</h6>
+                                                <small class="text-body-secondary">
+                                                    {{ nominee.percentage|floatformat:1 }}%
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <h5 class="text-muted text-center my-5">There is no data yet.</h5>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <a href="{% url 'user_nominees' %}" class="btn btn-primary shadow-sm rounded py-2 fw-bold w-25">View Overall Ranking</a>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+
+{% block script %}
+{% if event %}
+<script>
+    console.log("Django end_time string:", "{{ event.end_time }}");
+    console.log("ISO formatted:", "{{ event.end_time|date:'c' }}");
+
+    const eventEndTime = {{ event.end_time|date:"U" }} * 1000;
+
+    const countdown = setInterval(function () {
+        const now = new Date().getTime();
+        const distance = eventEndTime - now;
+
+        if (distance <= 0) {
+            clearInterval(countdown);
+            document.getElementById("days").innerHTML = "00";
+            document.getElementById("hours").innerHTML = "00";
+            document.getElementById("mins").innerHTML = "00";
+            document.getElementById("secs").innerHTML = "00";
+
+
+
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((distance / (1000 * 60)) % 60);
+        const secs = Math.floor((distance / 1000) % 60);
+
+        document.getElementById("days").innerHTML = String(days).padStart(2, '0');
+        document.getElementById("hours").innerHTML = String(hours).padStart(2, '0');
+        document.getElementById("mins").innerHTML = String(mins).padStart(2, '0');
+        document.getElementById("secs").innerHTML = String(secs).padStart(2, '0');
+
+    }, 1000);
+</script>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,62 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<a href="" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="">
+        <div class="row">
+            <div class="col-6 offset-3">
+                <div class="card">
+                    <div class="card-body shadow">
+                         <form action="{% url 'admin_nominees_update' nominee.id %}" method="post" class="p-3 rounded" enctype="multipart/form-data">
+                             {% csrf_token %}
+                            <div class="mb-3">
+                                <div class="text-center">
+                                    <img class="img-profile mb-1 w-25 rounded" id="output" src="" >
+                                </div>
+                                <input type="file" name="image" id="" accept="image/*" class="form-control mt-1 " onchange="loadFile(event)">
+
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <input type="text" name="name" value="{{ nominee.name }}" class=" form-control "
+                                        placeholder="Name..." >
+                                </div>
+
+                            </div>
+                             <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" id="" cols="30" rows="5" class="form-control "
+                                    placeholder="Enter Description..." >{{ nominee.description }}</textarea>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col">
+                                    <input type="submit" value="Update" class="btn btn-outline-primary w-100">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+    function loadFile(event) {
+        var output = document.getElementById('output');
+
+        var reader = new FileReader();
+        reader.onload = function() {
+            output.src = reader.result;
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+
+{% endblock %}

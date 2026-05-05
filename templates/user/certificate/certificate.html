@@ -1,0 +1,88 @@
+{% extends 'user/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="container" style="margin-top:50px;">
+    <div class="border-start border-5 border-primary ps-4">
+        <h2 class="fw-bold">{{ vote.event.title }} VOTING</h2>
+        <h6 class="mt-3">Vote your favourite king and queen in {{ vote.event.title }}.</h6>
+        <h6>
+            {{ vote.event.start_time|date:"M j • g:i A" }} – {{ vote.event.end_time|date:"M j • g:i A" }}
+        </h6>
+    </div>
+
+    <hr class="mt-4">
+
+    <a href="{% url 'user_home' %}">Home</a> >
+    <a href="{% url 'user_voting' %}">Vote</a> >
+    <a href="">Certificate</a>
+
+    <div class="row justify-content-center mt-4">
+        <div class="col-11 col-sm-8 col-md-6">
+            <div class="card rounded-5 shadow" id="certificateArea">
+                <div class="card-body p-3">
+                    <div class="text-center">
+                        <h4 class="card-title">VOTING CERTIFICATE</h4>
+                        <img src="{{ vote.event_nominee.nominee.image.url }}"
+                             class="img-fluid rounded my-3"
+                             style="height:100px; object-fit:cover;">
+                        <h6 class="text-muted">{{ vote.event.title }}</h6>
+                        <p class="text-muted">{{ vote.event_nominee.category.name|upper }}</p>
+                        <p class="text-muted">{{ vote.event_nominee.nominee.name }}</p>
+                    </div>
+                    <hr>
+                    <div class="text-muted">
+                        <div class="d-flex justify-content-between">
+                            <p>Name</p>
+                            <p>{{ vote.user.username }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <p>Participation Date</p>
+                            <p>{{ vote.created_at|date:"Y.m.d H:i" }}</p>
+                        </div>
+                        <p>This Certificate verifies that it was issued by <strong>Ballotix</strong>.</p>
+                        <p>No. {{ certificate.certificate_code }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!--  Download Button -->
+            <div class="text-center mt-4">
+                <button onclick="downloadPDF()" class="btn btn-primary px-4 py-2  fw-bold">
+                    Download Certificate
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block script %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const certificate = document.getElementById("certificateArea");
+
+    html2canvas(certificate, { scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF('p', 'mm', 'a4');
+
+        const imgWidth = 190;
+        const pageHeight = 297;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 10;
+
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        pdf.save("Voting_Certificate_{{ certificate.certificate_code }}.pdf");
+    });
+}
+</script>
+
+{% endblock %}

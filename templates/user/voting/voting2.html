@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+.form-step {
+    display: none;
+}
+.form-step.active {
+    display: block;
+}
+
+/* Card selection highlight */
+.form-step label {
+    transition: 0.25s ease;
+    cursor: pointer;
+    background-color: transparent; /* unselected transparent */
+}
+
+.form-step label:hover {
+    transform: translateY(-3px);
+}
+
+/* Solid primary color when selected */
+.form-step label:has(input:checked) {
+    background-color: rgba(13, 110, 253, 0.2); /* semi-transparent primary */
+    border-color: #0d6efd !important;
+    color: #0d6efd;
+    box-shadow: 0 0 12px rgba(13,110,253,0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <form id="voteForm">
+
+        <!-- STEP 1 -->
+        <div class="form-step active">
+            <h5 class="fw-bold ">King Nominee</h5>
+            <p class="text-muted">Please select one.</p>
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="king" value="1">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">King A</div>
+                    </label>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="king" value="2">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">King B</div>
+                    </label>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="king" value="3">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">King C</div>
+                    </label>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="king" value="4">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">King D</div>
+                    </label>
+                </div>
+
+            </div>
+            <div class="text-end">
+                <button type="button" class="btn btn-primary mt-4 next-btn ">Next</button>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="form-step">
+            <h5 class="fw-bold">Queen Nominee</h5>
+            <p class="text-muted">Please select one.</p>
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="queen" value="1">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">Queen A</div>
+                    </label>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="border rounded-4 p-2 d-block text-center h-100">
+                        <input class="d-none" type="checkbox" name="queen" value="2">
+                        <img src="{% static 'img/candidate/jungwon.jpeg' %}" class="img-fluid rounded-3 mb-2" style="height:160px;object-fit:cover">
+                        <div class="fw-semibold">Queen B</div>
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="button" class="btn btn-outline-secondary prev-btn">Back</button>
+                <button type="button" class="btn btn-primary next-btn">Next</button>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="form-step">
+            <h5 class="fw-bold mb-4">3. Submit Vote</h5>
+            <p class="text-muted">Confirm and submit your vote.</p>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="button" class="btn btn-outline-secondary prev-btn">Back</button>
+                <button type="submit" class="btn btn-success">Submit Vote</button>
+            </div>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+const steps = document.querySelectorAll('.form-step');
+let current = 0;
+
+function showStep(i) {
+    steps.forEach(s => s.classList.remove('active'));
+    steps[i].classList.add('active');
+}
+
+document.querySelectorAll('.next-btn').forEach(btn => {
+    btn.onclick = () => {
+        if(!steps[current].querySelector('input:checked'))
+            return alert("Please select one option.");
+        current++;
+        showStep(current);
+    };
+});
+
+document.querySelectorAll('.prev-btn').forEach(btn => {
+    btn.onclick = () => {
+        current--;
+        showStep(current);
+    };
+});
+
+// Only allow one selection per group
+['king','queen'].forEach(name => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
+        cb.onchange = function() {
+            document.querySelectorAll(`input[name="${name}"]`).forEach(c => c.checked = false);
+            this.checked = true;
+        };
+    });
+});
+
+showStep(0);
+</script>
+{% endblock %}

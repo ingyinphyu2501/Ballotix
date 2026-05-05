@@ -1,0 +1,123 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container">
+    <a href="{% url 'admin_events_approval' %}" class="btn bg-dark text-white rounded shadow-sm mb-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <div class="d-flex justify-content-between">
+                <div class="">
+                    <h6 class="m-0 font-weight-bold text-primary">Event Details</h6>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover shadow-sm " id="productTable">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        <tr>
+
+                            <td>
+                                <img src="{{ event.image.url }}" class=" img-thumbnail rounded shadow-sm" style="width:60px" alt="">
+                            </td>
+                            <td>{{ event.title }}</td>
+                            <td>{{ event.description }}</td>
+                            <td>{{ event.start_time|date:"M. j, Y, g:i A"  }}</td>
+                            <td>{{ event.end_time|date:"M. j, Y, g:i A"  }}</td>
+                            <td>
+                                {% if event.status == 'upcoming' %}
+                                    Upcoming
+                                {% elif event.status == 'live' %}
+                                    Live
+                                {% else %}
+                                    Ended
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <form method="post" action="{% url 'admin_events_approval_status_update' event.id %}">
+                {% csrf_token %}
+                <select name="approvalStatus" class="form-control" onchange="this.form.submit()">
+                    <option value="pending" {% if event.approval_status == "pending" %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if event.approval_status == "approved" %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if event.approval_status == "rejected" %}selected{% endif %}>Rejected</option>
+                </select>
+            </form>
+
+            {% if event.status == 'upcoming' %}
+            <a href="{% url 'admin_events_update' event.id %}"
+               class="btn btn-sm btn-outline-primary mx-3">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <form method="get" class="w-25 mb-4">
+        <select name="category" class="form-control bg-white" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}"
+                    {% if selected_category and selected_category.id == category.id %}selected{% endif %}>
+                    Viewed as {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-hover shadow-sm align-middle">
+            <thead class="bg-primary text-white">
+                <tr>
+                    <th>Nominee Image</th>
+                    <th>Nominee Name</th>
+                    <th>Category</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if nominees %}
+                    {% for nominee in nominees %}
+                    <tr>
+                        <td>
+                            <img src="{{ nominee.nominee.image.url }}"
+                                 class="img-thumbnail rounded shadow-sm"
+                                 style="width:70px; height:70px; object-fit:cover;">
+                        </td>
+                        <td>{{ nominee.nominee.name }}</td>
+                        <td>{{ nominee.category.name }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            There is no data yet.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

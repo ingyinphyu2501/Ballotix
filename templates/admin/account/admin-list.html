@@ -1,0 +1,79 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">User List</h1>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <form action="" method="get">
+                <div class="input-group mb-3">
+
+                    <input type="text"
+                           class="form-control"
+                           name="searchKey"
+                           value="{{ request.GET.searchKey }}"
+                           placeholder="Search ...">
+
+                    <!-- Search Button -->
+                    <button class="btn btn-outline-secondary" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <!-- Clear Button (only show if searching) -->
+                    {% if request.GET.searchKey %}
+                    <a href="{% url 'admin_users_list' %}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                    {% endif %}
+
+
+
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row mb-4">
+
+        <div class="col">
+            <table class="table table-hover shadow-sm ">
+                <thead class="bg-primary text-white">
+                    <tr>
+
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if admins %}
+                        {% for admin in admins %}
+                            <tr>
+
+                                <td>{{ admin.username }}</td>
+                                <td>{{ admin.email }}</td>
+                                <td>{{ admin.date_joined|date:"M j, Y, g:i A" }}</td>
+
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="2">
+                                <h5 class="text-muted text-center">There is no admins.</h5>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+
+                </tbody>
+            </table>
+
+            <span class=" d-flex justify-content-end"></span>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'user/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 vh-100">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 ">
+            <div class="card shadow mb-4">
+
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">User Profile</h6>
+                </div>
+
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <div class="card-body">
+
+                        <div class="mb-3">
+                            {% if messages %}
+                                {% for m in messages %}
+                                    <p class="text-danger">{{ m }}</p>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="username" value="{{ request.user.username }}" class="form-control" placeholder="Name...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" value="{{ request.user.email }}" class="form-control" placeholder="Email...">
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                Update Profile
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    function loadFile(event) {
+        var output = document.getElementById('output');
+
+        var reader = new FileReader();
+        reader.onload = function() {
+            output.src = reader.result;
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+{% endblock %}

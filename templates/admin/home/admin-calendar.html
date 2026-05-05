@@ -1,0 +1,420 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block style %}
+<style>
+/* =====================
+   CALENDAR (MONTH)
+===================== */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-header {
+    text-align: center;
+    padding: 12px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6c757d;
+    background: #f1f5f9;
+}
+
+.calendar-day {
+    min-height: 140px;
+    padding: 10px;
+    border: 1px solid #f1f1f1;
+    cursor: pointer;
+}
+
+.day-number {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.event-bar {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Status Colors */
+.event-approved { background: rgba(13,110,253,.15); color:#0d6efd; }
+.event-pending  { background: rgba(255,193,7,.2);  color:#b58100; }
+.event-live     { background: rgba(25,135,84,.2);  color:#198754; }
+.event-ended    { background: rgba(108,117,125,.2); color:#6c757d; }
+.event-danger   { background: rgba(220,53,69,.15); color:#dc3545; }
+
+/* =====================
+   DAY TIMELINE
+===================== */
+.timeline {
+    position: relative;
+}
+
+.timeline-hour {
+    display: flex;
+    align-items: flex-start;
+    border-top: 1px solid #e9ecef;
+    min-height: 60px;
+}
+
+.timeline-time {
+    width: 70px;
+    text-align: right;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #6c757d;
+    flex-shrink: 0;
+}
+
+.timeline-slot {
+    flex: 1;
+    padding: 6px 10px;
+}
+
+.timeline-event {
+    margin-bottom: 6px;
+}
+
+/* =====================
+   EVENT LEGEND
+===================== */
+.legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* reuse existing colors */
+.legend-dot.event-approved { background: rgba(13,110,253,.6); }
+.legend-dot.event-pending  { background: rgba(255,193,7,.8); }
+.legend-dot.event-live     { background: rgba(25,135,84,.7); }
+.legend-dot.event-ended    { background: rgba(108,117,125,.7); }
+.legend-dot.event-danger   { background: rgba(220,53,69,.7); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="d-flex justify-content-around small mb-3">
+        <div class="">
+            <span class="legend-dot event-approved"></span>
+            <span>Approved</span>
+        </div>
+
+        <div class="">
+            <span class="legend-dot event-pending"></span>
+            <span>Pending</span>
+        </div>
+
+        <div class="">
+            <span class="legend-dot event-live"></span>
+            <span>Live</span>
+        </div>
+
+        <div class="">
+            <span class="legend-dot event-ended"></span>
+            <span>Ended</span>
+        </div>
+
+        <div class="">
+            <span class="legend-dot event-danger"></span>
+            <span>Unavailable (Other Admin Events)</span>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="mb-5">
+        <!-- Controls -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-soft-primary" id="todayBtn">Today</button>
+                <button class="btn btn-sm btn-soft-secondary" id="prevBtn">‹</button>
+                <button class="btn btn-sm btn-soft-secondary" id="nextBtn">›</button>
+            </div>
+
+            <div>
+                <span class="mx-2 fw-semibold" id="currentLabel"></span>
+            </div>
+
+            <div>
+                <button class="btn btn-sm btn-soft-primary active" id="monthViewBtn">Month</button>
+                <button class="btn btn-sm btn-soft-primary" id="dayViewBtn">Day</button>
+            </div>
+        </div>
+
+        <!-- Month View -->
+        <div id="monthView" class="card shadow-sm">
+            <div class="calendar-grid" id="calendarGrid">
+                <div class="calendar-header">Sun</div>
+                <div class="calendar-header">Mon</div>
+                <div class="calendar-header">Tue</div>
+                <div class="calendar-header">Wed</div>
+                <div class="calendar-header">Thu</div>
+                <div class="calendar-header">Fri</div>
+                <div class="calendar-header">Sat</div>
+            </div>
+        </div>
+
+        <!-- Day View -->
+        <div id="dayView" class="d-none mt-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3" id="dayTitle"></h6>
+                    <div id="dayTimeline" class="timeline"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    /* =====================
+       STATE
+    ====================== */
+    let currentDate = new Date();
+    let viewMode = "month";
+    let events = [];
+    let current_user_id = {{ request.user.id }}; // make sure Django renders this correctly
+
+    const calendarGrid = document.getElementById("calendarGrid");
+    const currentLabel = document.getElementById("currentLabel");
+    const monthView = document.getElementById("monthView");
+    const dayView = document.getElementById("dayView");
+    const dayTitle = document.getElementById("dayTitle");
+    const dayTimeline = document.getElementById("dayTimeline");
+
+    /* =====================
+       FETCH EVENTS
+    ====================== */
+    fetch("/admin/dashboard/")
+        .then(res => res.ok ? res.json() : [])
+        .then(data => {
+            events = data;
+            render();
+        })
+        .catch(() => render());
+
+    /* =====================
+       HELPERS
+    ====================== */
+    function isDateInRange(date, start, end) {
+        const dayStart = new Date(date + "T00:00:00");
+        const dayEnd   = new Date(date + "T23:59:59");
+        const eventStart = new Date(start);
+        const eventEnd   = new Date(end);
+        return eventStart < dayEnd && eventEnd > dayStart;
+    }
+
+    function doesEventOverlapHour(eventStart, eventEnd, date, hour) {
+        const hourStart = new Date(`${date}T${String(hour).padStart(2,'0')}:00:00`);
+        const hourEnd = new Date(`${date}T${String(hour).padStart(2,'0')}:59:59`);
+        return eventStart < hourEnd && eventEnd > hourStart;
+    }
+
+    function formatDateTimeRange(start, end) {
+        const s = new Date(start);
+        const e = new Date(end);
+
+        const sameDay = s.toDateString() === e.toDateString();
+
+        const dateFmt = { month: 'short', day: 'numeric' };
+        const timeFmt = {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        };
+
+        const sDate = s.toLocaleDateString('en-US', dateFmt);
+        const sTime = s.toLocaleTimeString('en-US', timeFmt);
+        const eTime = e.toLocaleTimeString('en-US', timeFmt);
+
+        if (sameDay) {
+            return `${sDate}, ${sTime} – ${eTime}`;
+        }
+
+        const eDate = e.toLocaleDateString('en-US', dateFmt);
+        return `${sDate}, ${sTime} – ${eDate}, ${eTime}`;
+    }
+
+    function getEventClass(e) {
+        if (e.creator_id === current_user_id) {
+            if (e.status === "live") return "event-live";
+            if (e.status === 'ended') return "event-ended";
+            if (e.approval === "approved") return "event-approved"; // blue
+            if (e.approval === "pending") return "event-pending";   // yellow
+        } else {
+            if (e.status === "live") return "event-live";           // green for live
+            return "event-danger";                                  // red for others
+        }
+    }
+
+    /* =====================
+       MONTH VIEW
+    ====================== */
+    function renderMonth() {
+        monthView.classList.remove("d-none");
+        dayView.classList.add("d-none");
+
+        currentLabel.innerText = currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        calendarGrid.querySelectorAll(".calendar-day").forEach(e => e.remove());
+
+        const y = currentDate.getFullYear();
+        const m = currentDate.getMonth();
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        for (let i = 0; i < firstDay; i++) calendarGrid.appendChild(document.createElement("div"));
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+            const cell = document.createElement("div");
+            cell.className = "calendar-day";
+            cell.innerHTML = `<div class="day-number">${d}</div>`;
+
+            events.filter(e => isDateInRange(dateStr, e.start, e.end)).slice(0,3).forEach(e => {
+                const bar = document.createElement("div");
+                bar.className = `event-bar ${getEventClass(e)}`;
+                if (e.creator_id === current_user_id || e.status === "live") bar.innerText = e.title;
+                bar.onclick = () => openDay(dateStr);
+                cell.appendChild(bar);
+            });
+
+            calendarGrid.appendChild(cell);
+        }
+    }
+
+    /* =====================
+       DAY VIEW
+    ====================== */
+    function renderDay() {
+        monthView.classList.add("d-none");
+        dayView.classList.remove("d-none");
+
+        const dateStr = currentDate.toISOString().split("T")[0];
+        dayTitle.innerText = currentDate.toDateString();
+        dayTimeline.innerHTML = "";
+
+        // Build 24-hour timeline
+        for (let hour = 0; hour < 24; hour++) {
+            dayTimeline.innerHTML += `
+                <div class="timeline-hour">
+                    <div class="timeline-time">${String(hour).padStart(2,'0')}:00</div>
+                    <div class="timeline-slot" id="slot-${hour}" style="display:flex; gap:6px;"></div>
+                </div>
+            `;
+        }
+
+        // Loop through events for the current date
+        events.filter(e => isDateInRange(dateStr, e.start, e.end)).forEach(e => {
+
+            const start = new Date(e.start);
+            const end = new Date(e.end);
+
+            const startDateStr = start.toISOString().split("T")[0];
+            const endDateStr = end.toISOString().split("T")[0];
+
+            // FIXED: calculate correct last hour block
+            let lastHour;
+
+            if (endDateStr !== dateStr) {
+                lastHour = 23;
+            } else {
+                if (end.getMinutes() === 0 && end.getSeconds() === 0) {
+                    lastHour = end.getHours() - 1;  // exact hour case (19:00 -> 18)
+                } else {
+                    lastHour = end.getHours();      // 19:30 -> 19
+                }
+            }
+
+            const firstHour = startDateStr === dateStr ? start.getHours() : 0;
+
+            for (let hour = 0; hour < 24; hour++) {
+
+                if (!doesEventOverlapHour(start, end, dateStr, hour)) continue;
+
+                const slot = document.getElementById(`slot-${hour}`);
+                if (!slot) continue;
+
+                const showLabel = hour === firstHour || hour === lastHour;
+
+                const eventDiv = document.createElement("div");
+                eventDiv.className = "timeline-event";
+                eventDiv.style.width = "100%";
+                eventDiv.style.padding = "2px 6px";
+                eventDiv.style.boxSizing = "border-box";
+
+                // === KEEP YOUR COLOR + TITLE LOGIC UNCHANGED ===
+                let barClass = "";
+                let showTitle = false;
+
+                if (e.creator_id === current_user_id) {
+
+                    if (e.status === "live") barClass = "event-live";
+                    else if (e.status === "ended") barClass = "event-ended";
+                    else if (e.approval === "approved") barClass = "event-approved";
+                    else if (e.approval === "pending") barClass = "event-pending";
+
+                    showTitle = true;
+
+                } else {
+
+                    if (e.status === "live") {
+                        barClass = "event-live";
+                        showTitle = true;
+                    } else {
+                        barClass = "event-danger";
+                        showTitle = false;
+                    }
+                }
+
+                const barDiv = document.createElement("div");
+                barDiv.className = `event-bar ${barClass}`;
+                if (showTitle) barDiv.innerText = e.title;
+
+                eventDiv.appendChild(barDiv);
+
+                // ✅ LABEL FIXED (always appears correctly now)
+                if (showLabel) {
+                    const label = document.createElement("small");
+                    label.className = "text-muted";
+                    label.innerText = formatDateTimeRange(e.start, e.end);
+                    eventDiv.appendChild(label);
+                }
+
+                slot.appendChild(eventDiv);
+            }
+        });
+    }
+
+    function render() { viewMode === "month" ? renderMonth() : renderDay(); }
+    function openDay(dateStr) { currentDate = new Date(dateStr); viewMode = "day"; render(); }
+
+    /* =====================
+       BUTTON CONTROLS
+    ====================== */
+    document.getElementById("monthViewBtn").addEventListener("click", () => { viewMode = "month"; render(); });
+    document.getElementById("dayViewBtn").addEventListener("click", () => { viewMode = "day"; render(); });
+    document.getElementById("todayBtn").addEventListener("click", () => { currentDate = new Date(); viewMode = "day"; render(); });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+        viewMode === "month" ? currentDate.setMonth(currentDate.getMonth()-1) : currentDate.setDate(currentDate.getDate()-1);
+        render();
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        viewMode === "month" ? currentDate.setMonth(currentDate.getMonth()+1) : currentDate.setDate(currentDate.getDate()+1);
+        render();
+    });
+
+});
+</script>
+{% endblock %}

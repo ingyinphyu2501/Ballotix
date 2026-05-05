@@ -1,0 +1,55 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<a href="{% url 'admin_users_list' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="container">
+
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">{{ user.username }}'s History</h1>
+    </div>
+    <div class="row mb-4">
+
+        <div class="col">
+            <table class="table table-hover shadow-sm ">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>Event Title</th>
+                        <th>Category</th>
+                        <th>Nominee Name</th>
+                        <th>Nominee Image</th>
+                        <th>Voted At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if user_history %}
+                        {% for user in user_history %}
+                            <tr>
+                                <td>{{ user.event.title }}</td>
+                                <td>{{ user.category.name }}</td>
+                                <td>{{ user.event_nominee.nominee.name }}</td>
+                                <td>
+                                    <img src="{{ user.event_nominee.nominee.image.url }}" class=" img-thumbnail rounded shadow-sm" style="width:60px" alt="">
+                                </td>
+                                <td>{{ user.created_at|date:"M j, Y, g:i A" }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <h5 class="text-muted text-center">There is no users.</h5>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+
+                </tbody>
+            </table>
+
+            <span class=" d-flex justify-content-end"></span>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

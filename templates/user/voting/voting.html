@@ -1,0 +1,98 @@
+{% extends 'user/layouts/master.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+label {
+    display: block;
+    cursor: pointer;
+    border: 1px solid #dee2e6;
+    border-radius: 1rem;
+    padding: 0.5rem;
+    text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    background-color: transparent;
+}
+
+label:hover {
+    transform: translateY(-3px);
+}
+
+input[type="radio"] {
+    display: none;
+}
+
+label:has(input:checked) {
+    background-color: rgba(13, 110, 253, 0.2);
+    border-color: #0d6efd !important;
+    color: #0d6efd;
+    box-shadow: 0 0 12px rgba(13,110,253,0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+
+    <!-- Category Tabs -->
+    <ul class="nav nav-pills mb-3" role="tablist">
+        {% for category in categories %}
+        <li class="nav-item me-3" role="presentation">
+            <a href="?category={{ category.id }}"
+               class="nav-link rounded-pill btn btn-primary {% if selected_category.id == category.id %}active{% endif %}">
+                {{ category.name }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Nominees -->
+    <div class="tab-pane fade show active" role="tabpanel">
+        <h5 class="fw-bold">{{ selected_category.name }} Nominees</h5>
+        <p class="text-muted">Please select one.</p>
+
+        <form method="POST" action="{% url 'user_voting_create' %}">
+            {% csrf_token %}
+
+            {% if messages %}
+                {% for m in messages %}
+                    <p class="alert alert-danger">{{ m }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <input type="hidden" name="categoryId" value="{{ selected_category.id }}">
+
+            <div class="row g-4">
+                {% if event_nominees %}
+                    {% for en in event_nominees %}
+                    <div class="col-md-3">
+                        <label>
+                            <input type="radio" name="nomineeId" value="{{ en.id }}" required>
+
+                            <img src="{{ en.nominee.image.url }}"
+                                 class="img-fluid rounded-3 mb-2"
+                                 style="height:160px;object-fit:cover">
+
+                            <div class="fw-semibold">
+                                {{ en.nominee.name }}
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <h4 class="my-5 text-muted text-center">
+                        No nominees in this category.
+                    </h4>
+                {% endif %}
+            </div>
+
+            <div class="my-4 text-center">
+                <button type="submit"
+                        class="btn btn-primary shadow-sm rounded py-2 fw-bold w-25">
+                    VOTE
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

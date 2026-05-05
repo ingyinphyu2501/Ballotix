@@ -1,0 +1,68 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<div class="container">
+
+    <div class="row mb-5">
+        <div class="col-6 offset-3 card p-3 shadow-sm rounded">
+
+            <div class=" d-flex justify-content-end">
+                <a href="{% url 'admin_admins_list' %}" class=" btn bg-secondary my-2 w-25 rounded shadow-sm text-white"> <i
+                        class="fa-solid fa-users"></i> Admin List</a>
+            </div>
+
+            <form action="{% url 'admin_new' %}" method="post">
+                {% csrf_token %}
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        {% if messages %}
+                            <ul>
+                                {% for m in messages %}
+                                    <li class="text-danger">{{ m }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="username" value="" class="form-control"
+                            placeholder="Enter Name..." required>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" value="" class="form-control"
+                            placeholder="Enter Email..." required>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" value="" class="form-control "
+                            placeholder="Enter Password..." required>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirmPassword" value="" class="form-control "
+                            placeholder="Enter Confirm Password..." required>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <input type="submit" value="Create New Admin"
+                            class=" btn btn-primary w-100 rounded shadow-sm">
+                    </div>
+                </div>
+            </form>
+
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

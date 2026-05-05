@@ -1,0 +1,74 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h4>{{ event.title }}</h4>
+    <h5>Final Voting Result</h5>
+    <form method="get" class="d-flex justify-content-between my-4">
+
+        <div class="d-flex">
+            <select name="category" class="form-control bg-white categoryStatus" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category and selected_category.id == category.id %}selected{% endif %}>
+                        Viewed as {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <p class="text-muted mb-0">
+
+            {% if last_vote_time %}
+                Updated at
+                {{ last_vote_time|date:"M j • g:i A" }}
+            {% else %}
+                No votes yet
+            {% endif %}
+        </p>
+    </form>
+
+    <div class="row ">
+        <table class="table table-hover shadow-sm ">
+            <thead class="bg-primary text-white">
+                <tr>
+                    <th class="bg-primary text-white">Image</th>
+                    <th class="bg-primary text-white">Nominee Name</th>
+                    <th class="bg-primary text-white">Category</th>
+                    <th class="bg-primary text-white">Event Title</th>
+                    <th class="bg-primary text-white">Vote Count</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                {% if nominees %}
+                    {% for nominee in nominees %}
+                        <tr>
+                            <td>
+                                <img src="{{ nominee.nominee.image.url }}" class=" img-thumbnail rounded shadow-sm" style="width:70px" alt="">
+                            </td>
+                            <td>{{ nominee.nominee.name }}</td>
+                            <td>{{ nominee.category.name }}</td>
+                            <td>{{ nominee.event.title }}</td>
+                            <td>{{ nominee.vote_count }}</td>
+
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <h5 class="text-muted text-center">There is no data yet.</h5>
+                        </td>
+                    </tr>
+                {% endif %}
+
+
+
+
+
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

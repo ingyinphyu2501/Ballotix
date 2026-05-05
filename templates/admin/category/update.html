@@ -1,0 +1,59 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<a href="{% url 'admin_categories' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="">
+        <div class="row">
+            <div class="col-6 offset-3">
+                <div class="card">
+                    <div class="card-body shadow">
+                        <form action="{% url 'admin_category_update' category.id %}" method="post" class="p-3 rounded">
+                            {% csrf_token %}
+
+                             <div class="row mb-3">
+                                <div class="col">
+                                    <div class="">
+
+                                        <select name="eventId" id="" class="form-control " required>
+                                            <option value="">Choose Event...</option>
+                                            {% for event in events %}
+                                                <option value="{{ event.id }}" {% if event.id == category.event.id %}selected{% endif %}>{{ event.title }}</option>
+                                            {% endfor %}
+                                        </select>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {% if messages %}
+                                    {% for m in messages %}
+                                        <p class="text-danger">{{ m }}</p>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <input type="text" name="categoryName" value="{{ category.name }}" class=" form-control "
+                                        placeholder="Category Name..." >
+                                </div>
+
+                            </div>
+
+
+
+                            <div class="row">
+                                <div class="col">
+                                    <input type="submit" value="Update" class="btn btn-outline-primary w-100">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

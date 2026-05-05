@@ -1,0 +1,148 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Nominee List</h1>
+    </div>
+
+    <div class="mb-4">
+        <div class="row">
+            <div class="col-12 col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body shadow">
+                        <form action="{% url 'admin_nominees_create' %}" method="post" class="p-3 rounded" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <div class="text-center">
+                                    <img class="img-profile mb-1 w-25 rounded" id="output" src="" >
+                                </div>
+                                <input type="file" name="image" id="" accept="image/*" class="form-control mt-1 " onchange="loadFile(event)" required>
+
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <input type="text" name="name" value="" class=" form-control "
+                                        placeholder="Name..." required>
+                                </div>
+
+                            </div>
+                            <div class="mb-3">
+
+                                <textarea name="description" id="" cols="30" rows="5" class="form-control "
+                                    placeholder="Enter Description..." required></textarea>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col">
+                                    <input type="submit" value="Create" class="btn btn-outline-primary w-100">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-8 ">
+                <div class="row">
+                    <div class="col-6">
+                        <form action="" method="get">
+                            <div class="input-group mb-3">
+
+                                <input type="text"
+                                       class="form-control"
+                                       name="searchKey"
+                                       value="{{ request.GET.searchKey }}"
+                                       placeholder="Search ...">
+
+                                <!-- Search Button -->
+                                <button class="btn btn-outline-secondary" type="submit">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </button>
+
+                                <!-- Clear Button (only show if searching) -->
+                                {% if request.GET.searchKey %}
+                                <a href="{% url 'admin_nominees' %}" class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </a>
+                                {% endif %}
+
+
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <table class="table table-hover shadow-sm ">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {% if nominees %}
+                            {% for nominee in nominees %}
+                                <tr>
+                                    <td>
+                                        <img src="{{ nominee.image.url }}" class=" img-thumbnail rounded shadow-sm" style="width:60px" alt="">
+                                    </td>
+                                    <td>{{ nominee.name }}</td>
+                                    <td>{{ nominee.description }}</td>
+                                    <td>
+                                        <a href="{% url 'admin_nominees_update' nominee.id %}" class="btn btn-sm btn-outline-secondary"> <i
+                                                class="fa-solid fa-pen-to-square"></i> </a>
+                                        <a href="{% url 'admin_nominees_delete' nominee.id %}" class="btn btn-sm btn-outline-danger"> <i
+                                                class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                            There is no data.
+                        </td>
+                            </tr>
+                        {% endif %}
+
+
+
+
+                    </tbody>
+                </table>
+
+                <span class=" d-flex justify-content-end"></span>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block script %}
+<script>
+    function loadFile(event) {
+        var output = document.getElementById('output');
+
+        var reader = new FileReader();
+        reader.onload = function() {
+            output.src = reader.result;
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+
+{% endblock %}

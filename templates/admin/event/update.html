@@ -1,0 +1,103 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container">
+    {% if is_admin %}
+    <a href="{% url 'admin_events' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+    {% elif is_superadmin %}
+    <a href="{% url 'admin_events_approval' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+    {% endif %}
+    <div class="row">
+        <div class="col-8 offset-2 card p-3 shadow-sm rounded">
+
+            <form action="{% url 'admin_events_update' event.id %}" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {% if messages %}
+                    <ul>
+                        {% for m in messages %}
+                            <li class="text-danger">{{ m }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="text-center">
+                            <img class="img-profile mb-1 w-25 rounded" id="output" src="" onchange="loadFile(event)">
+                        </div>
+                        <input type="file" name="image" id="" class="form-control mt-1 " onchange="loadFile(event)">
+
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" value="{{ event.title }}" class="form-control"
+                                    placeholder="Enter Title..." required>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col">
+                            <div class="mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="datetime-local" name="startTime" value="{{ event.start_time|date:'Y-m-d\\TH:i'   }}" class="form-control" {% if is_admin %} disabled {% endif %}>
+
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="datetime-local" name="endTime" value="{{ event.end_time|date:'Y-m-d\\TH:i'  }}" class="form-control" {% if is_admin %} disabled {% endif %}>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" id="" cols="30" rows="5" class="form-control "
+                            placeholder="Enter Description..." required>{{ event.description }}</textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="submit" value="Update"
+                            class=" btn btn-primary w-100 rounded shadow-sm">
+                    </div>
+                </div>
+            </form>
+
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    function loadFile(event) {
+        var output = document.getElementById('output');
+
+        var reader = new FileReader();
+        reader.onload = function() {
+            output.src = reader.result;
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+{% endblock %}

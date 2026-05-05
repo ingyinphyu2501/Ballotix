@@ -1,0 +1,110 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<a href="{% url 'admin_nominees_add_nominee' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="">
+        <div class="row">
+            <div class="col-6 offset-3">
+                <div class="card">
+                    <div class="card-body shadow">
+                         <form action="{% url 'admin_nominees_add_nominee_update' event_nominee.id %}" method="post" class="p-3 rounded" >
+                            {% csrf_token %}
+                             <div class="mb-3">
+                                {% if messages %}
+                                    {% for m in messages %}
+                                        <p class="text-danger">{{ m }}</p>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="">
+
+                                        <select name="eventId" id="eventSelect"  class="form-control " required>
+                                            <option value="">Choose Event...</option>
+                                            {% for event in events %}
+                                                <option value="{{ event.id }}" {% if event.id == event_nominee.event.id %}selected{% endif %}>{{ event.title }}</option>
+                                            {% endfor %}
+                                        </select>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="">
+
+                                        <select name="categoryId" id="categorySelect" class="form-control " required>
+                                            <option value="">Choose Category...</option>
+                                            {% for category in categories %}
+                                                <option value="{{ category.id }}" {% if category.id == event_nominee.category.id %}selected{% endif %}>{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="">
+
+                                        <select name="nomineeId" id="" class="form-control " required>
+                                            <option value="">Choose Nominee...</option>
+                                            {% for nominee in nominees %}
+                                                <option value="{{ nominee.id }}" {% if nominee.id == event_nominee.nominee.id %}selected{% endif %}>{{ nominee.name }}</option>
+                                            {% endfor %}
+
+                                        </select>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+                                <div class="col">
+                                    <input type="submit" value="Update Nominee" class="btn btn-outline-primary w-100">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+<script>
+document.getElementById("eventSelect").addEventListener("change", function () {
+    const eventId = this.value;
+    const categorySelect = document.getElementById("categorySelect");
+
+    categorySelect.innerHTML = '<option>Loading...</option>';
+    categorySelect.disabled = true;
+
+    if (!eventId) {
+        categorySelect.innerHTML = '<option value="">Choose Category...</option>';
+        categorySelect.disabled = false;
+        return;
+    }
+
+    fetch(`/admin/get-categories/${eventId}/`)
+        .then(response => response.json())
+        .then(data => {
+            categorySelect.innerHTML = '<option value="">Choose Category...</option>';
+            data.forEach(category => {
+                categorySelect.innerHTML += `<option value="${category.id}">${category.name}</option>`;
+            });
+            categorySelect.disabled = false;
+        })
+        .catch(() => {
+            categorySelect.innerHTML = '<option>Error loading categories</option>';
+        });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'admin/layouts/master.html' %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Category List</h1>
+    </div>
+
+    <div class="">
+        <div class="row">
+            <div class="col-12 col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body shadow">
+                        <form action="{% url 'admin_category_create' %}" method="post" class="p-3 rounded">
+                            {% csrf_token %}
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div class="">
+
+                                        <select name="eventId" id="" class="form-control " required>
+                                            <option value="">Choose Event...</option>
+                                            {% for event in events %}
+                                                <option value="{{ event.id }}">{{ event.title }}</option>
+                                            {% endfor %}
+                                        </select>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {% if messages %}
+                                    {% for m in messages %}
+                                        <p class="text-danger">{{ m }}</p>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <input type="text" name="categoryName" value="" class=" form-control "
+                                        placeholder="Category Name..." required>
+                                </div>
+
+                            </div>
+
+
+
+                            <div class="row">
+                                <div class="col">
+                                    <input type="submit" value="Create" class="btn btn-outline-primary w-100">
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-8">
+                <div class="row">
+                    <div class="col-6">
+                        <form action="" method="get">
+                            <div class="input-group mb-3">
+
+                                <input type="text"
+                                       class="form-control"
+                                       name="searchKey"
+                                       value="{{ request.GET.searchKey }}"
+                                       placeholder="Search ...">
+
+                                <!-- Search Button -->
+                                <button class="btn btn-outline-secondary" type="submit">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </button>
+
+                                <!-- Clear Button (only show if searching) -->
+                                {% if request.GET.searchKey %}
+                                <a href="{% url 'admin_categories' %}" class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </a>
+                                {% endif %}
+
+
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <table class="table table-hover shadow-sm ">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th>Event</th>
+                            <th>Category</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {% if categories %}
+                            {% for category in categories %}
+                                <tr>
+                                    <td>{{ category.event.title }}</td>
+                                    <td>{{ category.name }}</td>
+                                    <td>
+                                        <a href="{% url 'admin_category_update' category.id %}" class="btn btn-sm btn-outline-secondary"> <i
+                                                class="fa-solid fa-pen-to-square"></i> </a>
+                                        <a href="{% url 'admin_category_delete' category.id %}" class="btn btn-sm btn-outline-danger"> <i
+                                                class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+
+                        {% else %}
+                             <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    There is no data.
+                                </td>
+                            </tr>
+                        {% endif %}
+
+
+
+
+                    </tbody>
+                </table>
+
+                <span class=" d-flex justify-content-end"></span>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

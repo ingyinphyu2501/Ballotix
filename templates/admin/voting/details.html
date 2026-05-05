@@ -1,0 +1,90 @@
+{% extends 'admin/layouts/master.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+
+<a href="{% url 'admin_voting_result' %}" class="btn bg-dark text-white rounded shadow-sm mb-3 mx-3" ><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="row justify-content-center mb-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="row align-items-center g-4">
+
+                    <!-- Image -->
+                    <div class="col-12 col-sm-4 text-center">
+                        <img src="{{ event_nominee.nominee.image.url }}"
+                             class="img-fluid rounded "
+                             style="max-height: 170px; object-fit: cover;">
+                    </div>
+
+                    <!-- Info -->
+                    <div class="col-12 col-sm-8">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted mb-1">Name</label>
+                            <input type="text" class="form-control form-control-sm"
+                                   value="{{ event_nominee.nominee.name }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted mb-1">Category</label>
+                            <input type="text" class="form-control form-control-sm"
+                                   value="{{ event_nominee.category.name }}" readonly>
+                        </div>
+
+                        <div>
+                            <label class="form-label small text-muted mb-1">Total Votes</label>
+                            <input type="text"
+                                   class="form-control form-control-sm fw-bold text-center text-primary"
+                                   value="{{ vote_count }}" readonly>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="card shadow-sm mb-5">
+    <div class="card-header bg-white py-3">
+        <h6 class="m-0 fw-bold text-primary">Voting Board</h6>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="productTable">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>User Name</th>
+                        <th>Email</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vote in votes %}
+                    <tr>
+                        <td class="fw-semibold">{{ vote.user.username }}</td>
+                        <td>{{ vote.user.email }}</td>
+                        <td>{{ vote.created_at|date:"M j, Y" }}</td>
+                        <td>{{ vote.created_at|time:"g:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No votes recorded for this nominee yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+</div>
+{% endblock %}

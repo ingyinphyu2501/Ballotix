@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ballotix</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+    <div class="container my-5">
+        <div class="text-center mb-4 px-2">
+            <h1 class="text-primary">Ballotix</h1>
+            <p>
+                Secured category-based online voting platform with verified certificates.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+                <div class="card auth-card my-3 shadow-sm">
+                    <div class="card-body px-3 px-md-4">
+
+                        <h3 class="mb-2 text-center">Sign Up</h3>
+                        <p class="text-center">Create your account.</p>
+
+                        <form method="POST" action="{% url 'register' %}">
+                            {% csrf_token %}
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label for="full-name" class="form-label">Full Name</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="full-name"
+                                        name="username"
+                                        placeholder="Enter full name"
+                                        required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="email"
+                                        name="email"
+                                        placeholder="Enter email"
+                                        required>
+                                </div>
+
+
+
+                                <div class="col-12 col-md-6">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input
+                                        type="password"
+                                        class="form-control"
+                                        id="password"
+                                        name="password"
+                                        placeholder="Enter password"
+                                        required>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="confirm-password" class="form-label">
+                                        Confirm Password
+                                    </label>
+                                    <input
+                                        type="password"
+                                        class="form-control"
+                                        id="confirm-password"
+                                        name="confirmPassword"
+                                        placeholder="Confirm password"
+                                        required>
+                                </div>
+
+                                <div class="col-12">
+                                    {% if messages %}
+                                        <ul>
+                                            {% for m in messages %}
+                                                <li class="text-danger">
+                                                   <p class="text-danger">{{ m }}</p>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+
+                                    {% endif %}
+                                </div>
+
+
+
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    Sign Up
+                                </button>
+                            </div>
+
+                            <p class="mt-3 text-center">
+                                Already have an account?
+                                <a href="{% url 'login' %}" class="text-decoration-underline">Sign In</a>
+                            </p>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
