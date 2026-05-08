@@ -32,13 +32,22 @@ Ballotix is a modern, web-based online voting and event management system design
 - **Global Monitoring**: Track all events and voting activity in real time  
 - **User Voting History**: View and analyze user voting behavior  
 
-
 ## Tech Stack
 
 - **Backend**: Django
 - **Database**: SQLite
 - **Frontend**: HTML, CSS, JavaScript (Bootstrap 5)
 - **Python**: 3.13+
+
+## Project Members
+
+| Name | Role |
+|------|------|
+| Ingyin Phyu | Leader |
+| Shwe Yamin | Member |
+| May Me Wai Zin | Member |
+| Khin Chaw Thant | Member |
+| Kalayar Lin Mon | Member |
 
 ## Installation
 
